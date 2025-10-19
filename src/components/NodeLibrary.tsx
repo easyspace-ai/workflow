@@ -2,30 +2,25 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
-  Play, Upload, Webhook, Database, Workflow, GitBranch, 
-  Repeat, GitMerge, Split, MessageSquare, Mic, Image as ImageIcon,
-  BarChart3, Settings, FileText, Calendar, Map, Mail, Send, 
-  Database as DatabaseIcon, MessageCircle, ChevronDown, ChevronRight,
+  Upload, Settings, ChevronDown, ChevronRight,
   Plus, Filter, MoreVertical, Search, Home, Layers, Grid3x3, Bell,
-  HelpCircle, User, ChevronUp, Globe, FileUp, Hash, Calculator,
-  Braces, Type, Calendar as CalendarIcon, ArrowRightLeft
+  HelpCircle, User, ChevronUp, Workflow, Database
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { nodeRegistry, getNodesByCategory } from './nodes';
+import { NodeCategory, NodeType } from '@/types/node';
 
-interface NodeItem {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
-}
-
-interface NodeCategory {
+interface NodeCategoryInfo {
   title: string;
-  nodes: NodeItem[];
+  category: NodeCategory;
+  nodes: any[];
 }
 
-export const NodeLibrary = () => {
+interface NodeLibraryProps {
+  onNodeAdd?: (nodeType: NodeType, position: { x: number; y: number }) => void;
+}
+
+export const NodeLibrary = ({ onNodeAdd }: NodeLibraryProps) => {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
     new Set(["Input", "Logic", "AI / Prompt", "Transform", "Output"])
   );
@@ -40,60 +35,45 @@ export const NodeLibrary = () => {
     setExpandedSections(newExpanded);
   };
 
-  const categories: NodeCategory[] = [
+  // 处理节点拖拽开始
+  const handleDragStart = (e: React.DragEvent, nodeType: NodeType) => {
+    e.dataTransfer.setData('application/reactflow', nodeType);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  // 处理节点点击添加
+  const handleNodeClick = (nodeType: NodeType) => {
+    if (onNodeAdd) {
+      // 默认位置在画布中心
+      onNodeAdd(nodeType, { x: 400, y: 300 });
+    }
+  };
+
+  const categories: NodeCategoryInfo[] = [
     {
       title: "Input",
-      nodes: [
-        { icon: Play, label: "Start", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-        { icon: FileText, label: "Form Input", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-        { icon: Globe, label: "HTTP Request", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-        { icon: Webhook, label: "Webhook", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-        { icon: FileUp, label: "File Upload", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-        { icon: Database, label: "Database Query", color: "text-white", bgColor: "bg-green-500", borderColor: "border-green-200" },
-      ],
+      category: NodeCategory.INPUT,
+      nodes: getNodesByCategory(NodeCategory.INPUT)
     },
     {
       title: "Logic",
-      nodes: [
-        { icon: GitBranch, label: "If/Else", color: "text-white", bgColor: "bg-blue-500", borderColor: "border-blue-200" },
-        { icon: Workflow, label: "Switch", color: "text-white", bgColor: "bg-blue-500", borderColor: "border-blue-200" },
-        { icon: Repeat, label: "Loop/For Each", color: "text-white", bgColor: "bg-blue-500", borderColor: "border-blue-200" },
-        { icon: GitMerge, label: "Merge", color: "text-white", bgColor: "bg-blue-500", borderColor: "border-blue-200" },
-        { icon: Split, label: "Split", color: "text-white", bgColor: "bg-blue-500", borderColor: "border-blue-200" },
-      ],
+      category: NodeCategory.LOGIC,
+      nodes: getNodesByCategory(NodeCategory.LOGIC)
     },
     {
       title: "AI / Prompt",
-      nodes: [
-        { icon: MessageSquare, label: "LLM Prompt", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: MessageCircle, label: "Chat Completion", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: FileText, label: "Text Summariz", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: FileText, label: "Text Embedding", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: Mic, label: "Audio", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: ImageIcon, label: "Image", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-        { icon: BarChart3, label: "Analysis", color: "text-white", bgColor: "bg-purple-500", borderColor: "border-purple-200" },
-      ],
+      category: NodeCategory.AI,
+      nodes: getNodesByCategory(NodeCategory.AI)
     },
     {
       title: "Transform",
-      nodes: [
-        { icon: Hash, label: "Set Variable", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: Type, label: "Format Text", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: Braces, label: "Parse JSON", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: Braces, label: "Build JSON", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: Calculator, label: "Math Expression", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: CalendarIcon, label: "Date Formatter", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-        { icon: ArrowRightLeft, label: "Data Mapper", color: "text-white", bgColor: "bg-orange-500", borderColor: "border-orange-200" },
-      ],
+      category: NodeCategory.TRANSFORM,
+      nodes: getNodesByCategory(NodeCategory.TRANSFORM)
     },
     {
       title: "Output",
-      nodes: [
-        { icon: Mail, label: "Send Email", color: "text-white", bgColor: "bg-red-500", borderColor: "border-red-200" },
-        { icon: Send, label: "Post Webhook", color: "text-white", bgColor: "bg-red-500", borderColor: "border-red-200" },
-        { icon: DatabaseIcon, label: "Database Insert", color: "text-white", bgColor: "bg-red-500", borderColor: "border-red-200" },
-        { icon: MessageCircle, label: "Slack", color: "text-white", bgColor: "bg-red-500", borderColor: "border-red-200" },
-      ],
+      category: NodeCategory.OUTPUT,
+      nodes: getNodesByCategory(NodeCategory.OUTPUT)
     },
   ];
 
@@ -207,14 +187,18 @@ export const NodeLibrary = () => {
                   {category.nodes.map((node, index) => (
                     <button
                       key={`${node.label}-${index}`}
-                      className="p-1.5 rounded border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all duration-200 flex items-center gap-1.5 text-left group min-w-0"
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, node.type)}
+                      onClick={() => handleNodeClick(node.type)}
+                      className="p-1.5 rounded border border-gray-200 hover:border-gray-300 hover:shadow-sm transition-all duration-200 flex items-center gap-1.5 text-left group min-w-0 cursor-grab active:cursor-grabbing"
+                      title={`拖拽或点击添加 ${node.label} 节点`}
                     >
                       <div className={cn(
                         "w-5 h-5 rounded flex items-center justify-center flex-shrink-0 transition-all duration-200",
                         node.bgColor,
                         "group-hover:scale-105"
                       )}>
-                        <node.icon className="w-3 h-3 text-white" />
+                        {node.icon}
                       </div>
                       <span className="text-xs font-medium text-gray-700 group-hover:text-gray-900 transition-colors duration-200 truncate whitespace-nowrap">
                         {node.label}

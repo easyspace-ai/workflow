@@ -1,7 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Play, HelpCircle, Settings as SettingsIcon, User } from "lucide-react";
+import { ChevronDown, Play, HelpCircle, Settings as SettingsIcon, User, Download, Upload } from "lucide-react";
 
-export const FlowHeader = () => {
+interface FlowHeaderProps {
+  onExportWorkflow?: () => void;
+  onImportWorkflow?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+export const FlowHeader = ({ onExportWorkflow, onImportWorkflow }: FlowHeaderProps) => {
   return (
     <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
       {/* 左侧：流程名称 */}
@@ -15,6 +20,31 @@ export const FlowHeader = () => {
 
       {/* 右侧：操作按钮 + 用户头像 */}
       <div className="flex items-center gap-3">
+        {/* 导出工作流按钮 */}
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="h-8 w-8 hover:bg-gray-100"
+          onClick={onExportWorkflow}
+          title="导出工作流"
+        >
+          <Download className="h-4 w-4 text-gray-600" />
+        </Button>
+        
+        {/* 导入工作流按钮 */}
+        <div className="relative">
+          <input
+            type="file"
+            accept=".json"
+            onChange={onImportWorkflow}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            title="导入工作流"
+          />
+          <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-gray-100">
+            <Upload className="h-4 w-4 text-gray-600" />
+          </Button>
+        </div>
+        
         <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-gray-100">
           <Play className="h-4 w-4 text-gray-600" />
         </Button>

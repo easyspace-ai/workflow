@@ -1,0 +1,189 @@
+{
+  "version": "1.0.0",
+  "name": "工作流",
+  "description": "导出的工作流",
+  "nodes": [
+    {
+      "id": "start_1760912861837",
+      "type": "start",
+      "position": {
+        "x": 203.50469098652945,
+        "y": -933.8269462520597
+      },
+      "data": {
+        "id": "start_1760912861837",
+        "label": "Start",
+        "description": "工作流的入口点，触发整个流程的执行",
+        "type": "start",
+        "category": "input",
+        "badge": "Input",
+        "config": [
+          {
+            "label": "Test Input",
+            "value": "Hello, I am a software engineer working on AI projects. I love building innovative solutions that help people solve complex problems.",
+            "type": "textarea",
+            "description": "输入测试数据，将传递给下一个节点"
+          },
+          {
+            "label": "Auto Run",
+            "value": false,
+            "type": "boolean",
+            "description": "是否自动运行工作流"
+          }
+        ],
+        "nodeConfig": {
+          "testInput": "Hello, I am a software engineer working on AI projects. I love building innovative solutions that help people solve complex problems.",
+          "autoRun": false,
+          "triggerType": "manual"
+        }
+      },
+      "width": 280,
+      "height": 576,
+      "selected": false,
+      "positionAbsolute": {
+        "x": 203.50469098652945,
+        "y": -933.8269462520597
+      },
+      "dragging": false
+    },
+    {
+      "id": "ollama_1760912864720",
+      "type": "ollama",
+      "position": {
+        "x": -53.983698900211266,
+        "y": -378.0205970647081
+      },
+      "data": {
+        "id": "ollama_1760912864720",
+        "label": "Ollama AI",
+        "description": "使用 Ollama 本地部署的大语言模型",
+        "type": "ollama",
+        "category": "ai",
+        "badge": "AI",
+        "config": [
+          {
+            "label": "Model",
+            "value": "deepseek-v3.1:671b-cloud",
+            "type": "select",
+            "options": [
+              {
+                "label": "DeepSeek V3.1 (671B Cloud)",
+                "value": "deepseek-v3.1:671b-cloud"
+              },
+              {
+                "label": "DeepSeek V3.1 (671B)",
+                "value": "deepseek-v3.1:671b"
+              },
+              {
+                "label": "DeepSeek V3.1 (32B)",
+                "value": "deepseek-v3.1:32b"
+              },
+              {
+                "label": "DeepSeek V3.1 (7B)",
+                "value": "deepseek-v3.1:7b"
+              },
+              {
+                "label": "Llama 3.1 (70B)",
+                "value": "llama3.1:70b"
+              },
+              {
+                "label": "Llama 3.1 (8B)",
+                "value": "llama3.1:8b"
+              },
+              {
+                "label": "Qwen 2.5 (72B)",
+                "value": "qwen2.5:72b"
+              },
+              {
+                "label": "Qwen 2.5 (14B)",
+                "value": "qwen2.5:14b"
+              },
+              {
+                "label": "Gemma 2 (27B)",
+                "value": "gemma2:27b"
+              },
+              {
+                "label": "CodeLlama (34B)",
+                "value": "codellama:34b"
+              }
+            ],
+            "description": "选择 Ollama 模型"
+          },
+          {
+            "label": "System Prompt",
+            "value": "你是一个专业的翻译助手。请将用户输入的英文文本翻译成中文。要求翻译准确、自然、流畅。只返回翻译结果，不要添加任何解释或其他内容。",
+            "type": "textarea",
+            "description": "系统提示词，定义AI的角色和行为"
+          }
+        ],
+        "nodeConfig": {
+          "model": "deepseek-v3.1:671b-cloud",
+          "systemPrompt": "你是一个专业的翻译助手。请将用户输入的英文文本翻译成中文。要求翻译准确、自然、流畅。只返回翻译结果，不要添加任何解释或其他内容。",
+          "temperature": 0.7,
+          "maxTokens": 4096,
+          "stream": true
+        }
+      },
+      "width": 280,
+      "height": 716,
+      "selected": false,
+      "positionAbsolute": {
+        "x": -53.983698900211266,
+        "y": -378.0205970647081
+      },
+      "dragging": false
+    },
+    {
+      "id": "test_output_1760912868781",
+      "type": "test_output",
+      "position": {
+        "x": 490.55068867860814,
+        "y": -286.3867055123569
+      },
+      "data": {
+        "id": "test_output_1760912868781",
+        "label": "Test Output",
+        "description": "测试输出节点，用于显示工作流的执行结果",
+        "type": "test_output",
+        "category": "output",
+        "badge": "Output"
+      },
+      "width": 280,
+      "height": 602,
+      "selected": true,
+      "positionAbsolute": {
+        "x": 490.55068867860814,
+        "y": -286.3867055123569
+      },
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "start_1760912861837",
+      "sourceHandle": null,
+      "target": "ollama_1760912864720",
+      "targetHandle": null,
+      "type": "data",
+      "data": {
+        "key": "data",
+        "value": "连接建立"
+      },
+      "id": "reactflow__edge-start_1760912861837-ollama_1760912864720"
+    },
+    {
+      "source": "ollama_1760912864720",
+      "sourceHandle": null,
+      "target": "test_output_1760912868781",
+      "targetHandle": null,
+      "type": "data",
+      "data": {
+        "key": "data",
+        "value": "连接建立"
+      },
+      "id": "reactflow__edge-ollama_1760912864720-test_output_1760912868781"
+    }
+  ],
+  "createdAt": "2025-10-19T22:29:05.769Z",
+  "updatedAt": "2025-10-19T22:29:05.769Z"
+}

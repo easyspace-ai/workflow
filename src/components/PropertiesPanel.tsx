@@ -2,13 +2,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { MoreVertical, Copy, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { WorkflowRunner } from "./WorkflowRunner";
+import { DataFlowTest } from "./DataFlowTest";
+import { MoreVertical, Copy, Trash2, TestTube, Settings } from "lucide-react";
 
-export const PropertiesPanel = () => {
+interface PropertiesPanelProps {
+  nodes?: any[];
+  edges?: any[];
+  onNodeUpdate?: (nodeId: string, data: any) => void;
+}
+
+export const PropertiesPanel = ({ nodes = [], edges = [], onNodeUpdate }: PropertiesPanelProps) => {
   return (
     <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full overflow-y-auto">
-      {/* 头部区域 - 精确复刻效果图 */}
-      <div className="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+      {/* 头部区域 */}
+      <div className="p-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold text-gray-900">Flow</h2>
           <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-md font-medium">
@@ -17,7 +26,24 @@ export const PropertiesPanel = () => {
         </div>
       </div>
 
-      <div className="p-6 space-y-6">
+      <Tabs defaultValue="properties" className="flex-1 flex flex-col">
+        <TabsList className="grid w-full grid-cols-3 m-4 mb-0">
+          <TabsTrigger value="properties" className="flex items-center gap-2">
+            <Settings className="h-4 w-4" />
+            属性
+          </TabsTrigger>
+          <TabsTrigger value="test" className="flex items-center gap-2">
+            <TestTube className="h-4 w-4" />
+            测试
+          </TabsTrigger>
+          <TabsTrigger value="dataflow" className="flex items-center gap-2">
+            <TestTube className="h-4 w-4" />
+            数据流
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="properties" className="flex-1 overflow-y-auto">
+          <div className="p-4 space-y-6">
         {/* Info 部分 */}
         <div>
           <div className="flex items-center justify-between mb-4">
@@ -31,7 +57,7 @@ export const PropertiesPanel = () => {
             <div>
               <Label className="text-xs text-gray-500 font-medium">Name</Label>
               <Input 
-                value="Webhook Validation Flow"
+                defaultValue="Webhook Validation Flow"
                 className="mt-1 text-sm border-gray-200 focus:border-orange-500 focus:ring-orange-500"
               />
             </div>
@@ -160,7 +186,36 @@ export const PropertiesPanel = () => {
             <Trash2 className="h-4 w-4 ml-auto text-red-500" />
           </Button>
         </div>
-      </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="test" className="flex-1 overflow-y-auto">
+          <div className="p-4">
+            <WorkflowRunner
+              nodes={nodes}
+              edges={edges}
+              onNodeUpdate={onNodeUpdate}
+            />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="dataflow" className="flex-1 overflow-y-auto">
+          <div className="p-4">
+            <DataFlowTest
+              onTestDataFlow={() => {
+                // 这里可以添加数据流测试逻辑
+                console.log('Testing data flow...');
+              }}
+              isRunning={false}
+              dataFlow={{
+                startNode: nodes.find(n => n.type === 'start'),
+                ollamaNode: nodes.find(n => n.type === 'ollama'),
+                outputNode: nodes.find(n => n.type === 'test_output')
+              }}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
